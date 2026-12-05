@@ -61,9 +61,23 @@ function median(values: number[]) {
   return sorted.length % 2 === 0 ? (sorted[mid - 1] + sorted[mid]) / 2 : sorted[mid];
 }
 
+const STREET_DIRECTIONALS = new Set(["N", "S", "E", "W", "NE", "NW", "SE", "SW"]);
+
 function detectState(address: string) {
-  const parts = address.toUpperCase().split(/[^A-Z]+/);
-  return parts.find((part) => STATE_CODES.has(part)) ?? null;
+  const upper = address.toUpperCase();
+  const beforeZip = upper.match(/\b([A-Z]{2})\s+\d{5}(?:-\d{4})?\b/);
+  if (beforeZip && STATE_CODES.has(beforeZip[1])) return beforeZip[1];
+
+  const parts = upper.split(/[^A-Z]+/).filter((part) => STATE_CODES.has(part));
+  const withoutDirectionals = parts.filter((part) => !STREET_DIRECTIONALS.has(part));
+  const candidates = withoutDirectionals.length > 0 ? withoutDirectionals : parts;
+  return candidates[candidates.length - 1] ?? null;
+}
+
+function formatPropertyAddress(view: Pick<View, "street" | "city" | "stateCode" | "zip">) {
+  const cityState = [view.city, view.stateCode].filter(Boolean).join(", ");
+  const locality = [cityState, view.zip].filter(Boolean).join(" ");
+  return [view.street, locality].filter(Boolean).join(", ");
 }
 
 function toView(data: PropertyLookupResult): View {
@@ -313,7 +327,7 @@ export function CalculatorClient({ initialAddress = "" }: { initialAddress?: str
     setError(null);
   }
 
-  const fullAddress = [view?.street, view?.city, view?.stateCode, view?.zip].filter(Boolean).join(", ");
+  const fullAddress = view ? formatPropertyAddress(view) : "";
   const enrollHref = view
     ? `/enrollment?address=${encodeURIComponent(fullAddress)}&over=${math?.overMarket ?? 0}&savings=${math?.assessedSavings ?? 0}&county=${encodeURIComponent(view.county)}&city=${encodeURIComponent(view.city)}&state=${view.stateCode}&zip=${view.zip}`
     : "/enrollment";

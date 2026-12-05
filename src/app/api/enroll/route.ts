@@ -56,28 +56,40 @@ export async function POST(request: Request) {
       .single();
     if (clientError || !client) throw clientError ?? new Error("client insert failed");
 
-    const { data: property, error: propertyError } = await supabase
+    const normalizedAddress = address.toLowerCase();
+    const { data: existingProperty, error: existingError } = await supabase
       .from("properties")
-      .insert({
-        client_id: client.id,
-        normalized_address: address.toLowerCase(),
-        street: address,
-        city: body?.city?.trim() || null,
-        state_code: (body?.state || "GA").slice(0, 2).toUpperCase(),
-        zip: body?.zip?.trim() || null,
-        county: body?.county?.trim() || null,
-        property_type: propertyType,
-        source: "manual",
-      })
       .select("id")
-      .single();
-    if (propertyError || !property) throw propertyError ?? new Error("property insert failed");
+      .eq("normalized_address", normalizedAddress)
+      .maybeSingle();
+    if (existingError) throw existingError;
+
+    let propertyId = existingProperty?.id;
+    if (!propertyId) {
+      const { data: property, error: propertyError } = await supabase
+        .from("properties")
+        .insert({
+          client_id: client.id,
+          normalized_address: normalizedAddress,
+          street: address,
+          city: body?.city?.trim() || null,
+          state_code: (body?.state || "GA").slice(0, 2).toUpperCase(),
+          zip: body?.zip?.trim() || null,
+          county: body?.county?.trim() || null,
+          property_type: propertyType,
+          source: "manual",
+        })
+        .select("id")
+        .single();
+      if (propertyError || !property) throw propertyError ?? new Error("property insert failed");
+      propertyId = property.id;
+    }
 
     const { data: enrollment, error: enrollmentError } = await supabase
       .from("enrollments")
       .insert({
         client_id: client.id,
-        property_id: property.id,
+        property_id: propertyId,
         appeal_year: appealYear,
         offer_code: body?.offerCode?.trim() || null,
         consent_accepted: Boolean(body?.consent),
@@ -100,7 +112,7 @@ export async function POST(request: Request) {
     }
 
     await supabase.from("appeals").insert({
-      property_id: property.id,
+      property_id: propertyId,
       enrollment_id: enrollment.id,
       appeal_year: appealYear,
       status: "new",
