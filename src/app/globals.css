@@ -103,3 +103,20 @@ body {
     linear-gradient(135deg, rgba(15, 42, 68, 0.03), rgba(46, 158, 107, 0.05));
   backdrop-filter: blur(10px);
 }
+
+@media (max-width: 640px) {
+  body {
+    padding-bottom: 4.75rem;
+  }
+}
+
+@media print {
+  .no-print {
+    display: none !important;
+  }
+
+  body {
+    padding-bottom: 0;
+    background: white;
+  }
+}

@@ -13,8 +13,11 @@ const plusJakarta = Plus_Jakarta_Sans({
 });
 
 export const metadata: Metadata = {
-  title: "TaxLift",
-  description: "Lift the weight off your property taxes.",
+  title: {
+    default: "TaxLift",
+    template: "%s · TaxLift",
+  },
+  description: "Lift the weight off your property taxes. Check a Georgia assessment and enroll only when the savings are real.",
 };
 
 export default function RootLayout({ children }: LayoutProps<"/">) {

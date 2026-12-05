@@ -85,6 +85,17 @@ export function lookupMockProperty(address: string): PropertyLookupResult | null
   };
 }
 
+export function suggestAddresses(keyword: string): string[] {
+  const q = keyword.trim().toLowerCase();
+  if (q.length < 2) return [];
+  return MOCK_CATALOG.map(
+    (property) =>
+      `${property.street}, ${property.city}, ${property.stateCode} ${property.zip}`,
+  )
+    .filter((label) => label.toLowerCase().includes(q))
+    .slice(0, 6);
+}
+
 export async function lookupProperty(address: string): Promise<PropertyLookupResult> {
   // RentCast / live providers plug in here later. Mock is the default until billing unlocks.
   const mock = lookupMockProperty(address);
