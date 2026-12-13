@@ -54,7 +54,7 @@ export const howItWorks = [
   {
     step: "1",
     title: "Search for your property",
-    body: "Enter the address on your assessment notice. TaxLift lines it up with nearby homes and a county-style tax rate.",
+    body: "Enter the address on your assessment notice. HRTaxAppeal.com lines it up with nearby homes and a county-style tax rate.",
   },
   {
     step: "2",
@@ -88,7 +88,7 @@ export const processSteps = [
 export const faqs = [
   {
     q: "What is a property tax appeal?",
-    a: "It is a formal request asking the assessor to lower the value used to calculate your taxes. TaxLift compares your notice with similar properties and, if you enroll, prepares that request for you.",
+    a: "It is a formal request asking the assessor to lower the value used to calculate your taxes. HRTaxAppeal.com compares your notice with similar properties and, if you enroll, prepares that request for you.",
   },
   {
     q: "Can a commercial property be appealed?",
@@ -96,15 +96,15 @@ export const faqs = [
   },
   {
     q: "Is there a risk in appealing?",
-    a: "The fee is contingent: if the tax bill does not go down, you do not pay TaxLift. Appeal rules vary by county, and a hearing can sometimes look at the whole value, so we only recommend filing when the comparable evidence supports it.",
+    a: "The fee is contingent: if the tax bill does not go down, you do not pay HRTaxAppeal.com. Appeal rules vary by county, and a hearing can sometimes look at the whole value, so we only recommend filing when the comparable evidence supports it.",
   },
   {
     q: "What if the appeal is denied?",
-    a: "You can stop there. When the record still supports a reduction, the next step may be a board hearing or a further appeal. TaxLift explains that choice before more work starts. You are not billed for a year with no reduction.",
+    a: "You can stop there. When the record still supports a reduction, the next step may be a board hearing or a further appeal. HRTaxAppeal.com explains that choice before more work starts. You are not billed for a year with no reduction.",
   },
   {
     q: "When is the Georgia deadline?",
-    a: "Georgia's working rule in TaxLift is 45 days from the date printed on the annual assessment notice. Always confirm the date on your own notice. Other states are listed as unverified until their rules are checked.",
+    a: "Georgia's working rule in HRTaxAppeal.com is 45 days from the date printed on the annual assessment notice. Always confirm the date on your own notice. Other states are listed as unverified until their rules are checked.",
   },
   {
     q: "Do I have to re-enroll every year?",
@@ -131,7 +131,7 @@ export const posts = [
     date: "February 18, 2026",
     paragraphs: [
       "A comparable is a property the assessor should treat like yours: similar size, age, and use, close enough that a buyer would see them as substitutes. The useful figure is value per square foot, not the raw sale or appraisal alone.",
-      "TaxLift's calculator takes the middle of those per-foot figures, multiplies by your living area, and compares the result with the value on your notice. If your notice is higher, the difference is the over-assessment we talk about. It is an estimate, not a ruling.",
+      "HRTaxAppeal.com's calculator takes the middle of those per-foot figures, multiplies by your living area, and compares the result with the value on your notice. If your notice is higher, the difference is the over-assessment we talk about. It is an estimate, not a ruling.",
       "You can add or remove comparables on the results page when you know a house is not really similar. The savings figure updates from the set you keep.",
     ],
   },
@@ -141,7 +141,7 @@ export const posts = [
     category: "Pricing",
     date: "January 9, 2026",
     paragraphs: [
-      `TaxLift's fee is ${siteConfig.feePercent} percent of the tax dollars actually saved. Enrollment is free. A year with no reduction produces no invoice.`,
+      `HRTaxAppeal.com's fee is ${siteConfig.feePercent} percent of the tax dollars actually saved. Enrollment is free. A year with no reduction produces no invoice.`,
       "Savings means the difference in taxes, not the difference in market value. A large value cut on paper can still be a modest tax change after the assessment ratio and exemptions.",
       "The calculator shows both a before-fee estimate and an after-fee figure so the percentage is visible before you enroll.",
     ],
@@ -303,7 +303,7 @@ export const videoFaqs = [
   {
     title: "What happens after you enroll",
     transcript:
-      "You sign an authorization for the appeal year. TaxLift opens a file, asks for photos or a closing statement if they would help, and updates the status in your portal from new, to filed, to hearing or closed.",
+      "You sign an authorization for the appeal year. HRTaxAppeal.com opens a file, asks for photos or a closing statement if they would help, and updates the status in your portal from new, to filed, to hearing or closed.",
   },
   {
     title: "How the fee is calculated",

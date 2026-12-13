@@ -5,6 +5,7 @@ import Link from "next/link";
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
 import { LeadForm } from "@/components/lead-form";
+import { PropertyMap } from "@/components/property-map";
 import { siteConfig } from "@/lib/site-config";
 import type { PropertyLookupResult } from "@/lib/property/types";
 
@@ -18,6 +19,8 @@ type CompRow = {
   assessed: number;
   ratio: number;
   subject: boolean;
+  lat: number;
+  lng: number;
 };
 
 type View = {
@@ -43,8 +46,13 @@ type View = {
   rate: number;
   ratio: number;
   year: number;
+  lat: number;
+  lng: number;
+  valueMethod: "sales" | "assessment";
   comps: CompRow[];
 };
+
+type Suggestion = { label: string; placeId: string };
 
 const STATE_CODES = new Set([
   "AL","AK","AZ","AR","CA","CO","CT","DE","DC","FL","GA","HI","ID","IL","IN","IA","KS","KY","LA","ME","MD","MA","MI","MN","MS","MO","MT","NE","NV","NH","NJ","NM","NY","NC","ND","OH","OK","OR","PA","RI","SC","SD","TN","TX","UT","VT","VA","WA","WV","WI","WY",
@@ -107,6 +115,9 @@ function toView(data: PropertyLookupResult): View {
     rate,
     ratio: property.assessmentRatio,
     year: estimate.assessmentYear,
+    lat: property.lat,
+    lng: property.lng,
+    valueMethod: property.raw?.valueMethod === "sales" ? "sales" : "assessment",
     comps: [
       {
         id: "subject",
@@ -118,6 +129,8 @@ function toView(data: PropertyLookupResult): View {
         assessed: estimate.assessedValue,
         ratio: estimate.marketValue ? estimate.assessedValue / estimate.marketValue : property.assessmentRatio,
         subject: true,
+        lat: property.lat,
+        lng: property.lng,
       },
       ...data.comps.map((comp) => ({
         id: comp.id,
@@ -129,14 +142,22 @@ function toView(data: PropertyLookupResult): View {
         assessed: comp.assessedValue,
         ratio: comp.marketValue ? comp.assessedValue / comp.marketValue : 0,
         subject: false,
+        lat: comp.lat,
+        lng: comp.lng,
       })),
     ],
   };
 }
 
-export function CalculatorClient({ initialAddress = "" }: { initialAddress?: string }) {
+export function CalculatorClient({
+  initialAddress = "",
+  initialPlaceId = "",
+}: {
+  initialAddress?: string;
+  initialPlaceId?: string;
+}) {
   const [address, setAddress] = useState(initialAddress);
-  const [suggestions, setSuggestions] = useState<string[]>([]);
+  const [suggestions, setSuggestions] = useState<Suggestion[]>([]);
   const [view, setView] = useState<View | null>(null);
   const [comps, setComps] = useState<CompRow[]>([]);
   const [customized, setCustomized] = useState(false);
@@ -157,23 +178,34 @@ export function CalculatorClient({ initialAddress = "" }: { initialAddress?: str
     taxRate: "1.1",
   });
 
-  async function runLookup(nextAddress: string) {
+  async function runLookup(nextAddress: string, placeId = "") {
     const query = nextAddress.trim();
     setSuggestions([]);
     setUnserved(null);
     setNotFound(false);
     setError(null);
-    if (!query) {
+    if (!query && !placeId) {
       setView(null);
       setError("Enter a property address to continue.");
       return;
     }
     setPending(true);
     try {
-      const res = await fetch(`/api/property/lookup?address=${encodeURIComponent(query)}`);
+      const params = new URLSearchParams();
+      if (query) params.set("address", query);
+      if (placeId) params.set("placeId", placeId);
+      const res = await fetch(`/api/property/lookup?${params.toString()}`);
       const data = await res.json();
       if (!res.ok || !data.ok) {
         setView(null);
+        if (data.code === "unserved") {
+          setUnserved(typeof data.state === "string" ? data.state : detectState(query));
+          return;
+        }
+        if (data.code === "unavailable") {
+          setError(data.error ?? "Live property data is unavailable.");
+          return;
+        }
         const state = detectState(query);
         if (state && state !== "GA") {
           setUnserved(state);
@@ -196,12 +228,12 @@ export function CalculatorClient({ initialAddress = "" }: { initialAddress?: str
   }
 
   useEffect(() => {
-    if (initialAddress.trim()) {
-      void runLookup(initialAddress);
+    if (initialAddress.trim() || initialPlaceId.trim()) {
+      void runLookup(initialAddress, initialPlaceId);
     }
     // Initial address comes from the URL on first render.
     // eslint-disable-next-line react-hooks/exhaustive-deps
-  }, [initialAddress]);
+  }, [initialAddress, initialPlaceId]);
 
   useEffect(() => {
     const q = address.trim();
@@ -212,7 +244,14 @@ export function CalculatorClient({ initialAddress = "" }: { initialAddress?: str
     const handle = window.setTimeout(async () => {
       const res = await fetch(`/api/property/suggest?q=${encodeURIComponent(q)}`);
       const data = await res.json();
-      setSuggestions(Array.isArray(data.suggestions) ? data.suggestions : []);
+      const next = Array.isArray(data.suggestions) ? data.suggestions : [];
+      setSuggestions(
+        next
+          .map((item: Suggestion | string) =>
+            typeof item === "string" ? { label: item, placeId: "" } : item,
+          )
+          .filter((item: Suggestion) => item?.label),
+      );
     }, 180);
     return () => window.clearTimeout(handle);
   }, [address]);
@@ -306,6 +345,9 @@ export function CalculatorClient({ initialAddress = "" }: { initialAddress?: str
       rate,
       ratio: 0.4,
       year: siteConfig.appealYears.current,
+      lat: 0,
+      lng: 0,
+      valueMethod: "assessment",
       comps: [
         {
           id: "subject",
@@ -317,6 +359,8 @@ export function CalculatorClient({ initialAddress = "" }: { initialAddress?: str
           assessed,
           ratio: market ? assessed / market : 0.4,
           subject: true,
+          lat: 0,
+          lng: 0,
         },
       ],
     };
@@ -352,22 +396,22 @@ export function CalculatorClient({ initialAddress = "" }: { initialAddress?: str
         <Button type="submit" variant="cta" className="h-12 px-6" disabled={pending}>
           {pending ? "Analyzing…" : "Check now"}
         </Button>
-        {suggestions.filter((item) => item.toLowerCase() !== address.trim().toLowerCase()).length > 0 ? (
+        {suggestions.filter((item) => item.label.toLowerCase() !== address.trim().toLowerCase()).length > 0 ? (
           <ul className="absolute left-3 right-3 top-[calc(100%-0.4rem)] z-20 overflow-hidden rounded-xl border border-border bg-white shadow-lg sm:right-40">
             {suggestions
-              .filter((item) => item.toLowerCase() !== address.trim().toLowerCase())
+              .filter((item) => item.label.toLowerCase() !== address.trim().toLowerCase())
               .map((suggestion) => (
-              <li key={suggestion}>
+              <li key={suggestion.placeId || suggestion.label}>
                 <button
                   type="button"
                   className="block w-full px-4 py-2 text-left text-sm hover:bg-background"
                   onClick={() => {
-                    setAddress(suggestion);
+                    setAddress(suggestion.label);
                     setSuggestions([]);
-                    void runLookup(suggestion);
+                    void runLookup(suggestion.label, suggestion.placeId);
                   }}
                 >
-                  {suggestion}
+                  {suggestion.label}
                 </button>
               </li>
             ))}
@@ -412,6 +456,16 @@ export function CalculatorClient({ initialAddress = "" }: { initialAddress?: str
       {view && math ? (
         <div className="mt-8 grid items-start gap-6 lg:grid-cols-[minmax(0,1fr)_280px]">
           <div className="grid gap-6">
+            <PropertyMap
+              pins={[
+                { lat: view.lat, lng: view.lng, label: fullAddress || "Your property", subject: true },
+                ...comps.filter((comp) => !comp.subject).map((comp) => ({
+                  lat: comp.lat,
+                  lng: comp.lng,
+                  label: comp.address,
+                })),
+              ]}
+            />
             {math.assessedSavings <= 0 ? (
               <section className="rounded-2xl border border-border bg-white p-6">
                 <h2 className="font-heading text-2xl font-semibold text-primary">Your value looks fair this year</h2>
@@ -424,7 +478,11 @@ export function CalculatorClient({ initialAddress = "" }: { initialAddress?: str
 
             <SavingsPanel
               title="Potential tax savings"
-              basis="Based on the noticed market value, adjusted toward comparable properties."
+              basis={
+                view.valueMethod === "sales"
+                  ? "Fair market value is the median sale price per square foot of similar homes that sold before January 1 of this tax year."
+                  : "Based on the noticed market value, adjusted toward nearby county assessments."
+              }
               over={math.overMarket}
               savings={math.marketSavings}
               afterFee={Math.round(math.marketSavings * (1 - view.feePercent / 100))}
@@ -448,7 +506,11 @@ export function CalculatorClient({ initialAddress = "" }: { initialAddress?: str
 
             <SavingsPanel
               title="Potential tax savings"
-              basis="Based on the noticed assessed value, adjusted toward the same comparables."
+              basis={
+                view.valueMethod === "sales"
+                  ? "Georgia taxes 40% of that sales-based market value. Savings are the difference in tax on the assessed amount."
+                  : "Based on the noticed assessed value, adjusted toward the same county assessments."
+              }
               over={math.overAssessed}
               savings={math.assessedSavings}
               afterFee={math.afterFee}
@@ -469,7 +531,7 @@ export function CalculatorClient({ initialAddress = "" }: { initialAddress?: str
                   mode="notify"
                   extra={{ address: fullAddress, state: view.stateCode }}
                   submitLabel="Send the report"
-                  success="Request saved. Email delivery starts when the sending domain is verified."
+                  success="Request saved. A confirmation is on its way to your email."
                 />
               </div>
             ) : null}
@@ -638,6 +700,8 @@ function AddComp({ onAdd }: { onAdd: (row: CompRow) => void }) {
           assessed: Math.round(marketValue * 0.4),
           ratio: 0.4,
           subject: false,
+          lat: 0,
+          lng: 0,
         });
         setAddress("");
         setMarket("");

@@ -1,4 +1,5 @@
 import { NextResponse } from "next/server";
+import { sendAppEmail, sendOfficeNotice } from "@/lib/email/send";
 import { createServiceClient } from "@/lib/supabase/server";
 
 type EnrollBody = {
@@ -119,7 +120,18 @@ export async function POST(request: Request) {
       estimated_savings: body?.savings ?? null,
     });
 
-    return NextResponse.json({ ok: true, id: enrollment.id, stored: "supabase" });
+    const name = [body?.firstName, body?.lastName].filter(Boolean).join(" ").trim() || "there";
+    const mailed = await sendAppEmail({
+      to: email,
+      subject: "HRTaxAppeal.com received your enrollment",
+      text: `Hello ${name},\n\nWe have your enrollment for ${address}. From here we watch the filing window and carry the appeal. You pay only if the tax bill goes down.\n\nHRTaxAppeal.com`,
+    });
+    await sendOfficeNotice(
+      `HRTaxAppeal enrollment: ${address}`,
+      `${name} <${email}> enrolled ${address} for ${appealYear}. Estimated savings: ${body?.savings ?? "n/a"}.`,
+    );
+
+    return NextResponse.json({ ok: true, id: enrollment.id, stored: "supabase", emailed: mailed.ok });
   } catch {
     return NextResponse.json({ ok: true, id: localId, stored: "local" });
   }

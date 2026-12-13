@@ -1,6 +1,6 @@
 import Image from "next/image";
 import Link from "next/link";
-import { CheckCircle2 } from "lucide-react";
+import { Briefcase, CalendarClock, CheckCircle2, ClipboardList } from "lucide-react";
 import { SiteFooter } from "@/components/site-footer";
 import { SiteHeader } from "@/components/site-header";
 import { HeroSearch } from "@/components/hero-search";
@@ -31,7 +31,7 @@ export default function Home() {
             Are you paying more property tax than the house next door?
           </h1>
           <p className="mt-4 max-w-xl text-base text-white/80 sm:text-lg">
-            Check the fairness of the value on your notice. Enroll only when the savings are real.
+            Check the fairness of the value on your notice. When the savings are real, we file the appeal inside the week you already have.
           </p>
           <HeroSearch />
         </div>
@@ -47,10 +47,42 @@ export default function Home() {
       </section>
 
       <section className="px-4 py-16 sm:px-6 lg:px-10">
+        <div className="mx-auto grid w-full max-w-6xl overflow-hidden rounded-[1.75rem] bg-primary text-white shadow-xl lg:grid-cols-[1.15fr_0.85fr]">
+          <div className="p-8 sm:p-12">
+            <p className="font-heading text-sm font-semibold uppercase tracking-[0.18em] text-accent">Built for a full calendar</p>
+            <h2 className="mt-3 font-heading text-3xl font-semibold leading-tight sm:text-5xl">The county will not wait for a free afternoon.</h2>
+            <p className="mt-4 max-w-xl text-base leading-relaxed text-white/80">
+              Work, school pickup, and the rest of the week already own your hours. An appeal still needs a deadline, a form, and recent sales. HRTaxAppeal.com carries that work around the schedule you already have. You enroll once. We watch the window and file.
+            </p>
+            <Link href="/calculator" className="mt-8 inline-block">
+              <Button variant="cta" size="lg">See if the savings are real</Button>
+            </Link>
+          </div>
+          <ul className="grid content-center gap-4 bg-white/5 p-8 sm:p-10">
+            {[
+              { icon: CalendarClock, title: "We watch the filing window", body: "The notice date starts a short clock. That clock stays on our desk, even in a packed week." },
+              { icon: ClipboardList, title: "The paperwork stays with us", body: "Recent sales, the county form, and the hearing record stay on our side of the desk." },
+              { icon: Briefcase, title: "You stay where you need to be", body: "A few minutes to enroll. After that, status lives in your portal. No office visit to get started." },
+            ].map((item) => (
+              <li key={item.title} className="flex gap-4">
+                <span className="flex h-11 w-11 shrink-0 items-center justify-center rounded-2xl bg-accent text-primary">
+                  <item.icon className="h-5 w-5" />
+                </span>
+                <span>
+                  <span className="block font-heading text-base font-semibold">{item.title}</span>
+                  <span className="mt-1 block text-sm leading-relaxed text-white/75">{item.body}</span>
+                </span>
+              </li>
+            ))}
+          </ul>
+        </div>
+      </section>
+
+      <section className="px-4 pb-16 sm:px-6 lg:px-10">
         <div className="mx-auto grid w-full max-w-6xl items-center gap-10 lg:grid-cols-2">
           <div>
             <p className="font-heading text-sm font-semibold uppercase tracking-[0.18em] text-accent">Why homeowners stay</p>
-            <h2 className="mt-3 font-heading text-3xl font-semibold text-primary sm:text-4xl">Yes, TaxLift can carry the appeal.</h2>
+            <h2 className="mt-3 font-heading text-3xl font-semibold text-primary sm:text-4xl">Yes, HRTaxAppeal.com can carry the appeal.</h2>
             <ul className="mt-6 space-y-3">
               {programPoints.map((point) => (
                 <li key={point} className="flex items-start gap-3 text-sm">

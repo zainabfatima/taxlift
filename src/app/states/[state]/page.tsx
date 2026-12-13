@@ -37,7 +37,7 @@ async function StateBody({ params }: { params: Promise<{ state: string }> }) {
       {match.active ? (
         <>
           <p className="mt-4 max-w-2xl text-sm leading-relaxed text-muted">
-            Georgia working rules used by TaxLift: real property is generally assessed at 40% of fair market value, the valuation date is January 1, and the appeal window is 45 days from the date on the annual assessment notice. Confirm that date on your notice. A three-year value freeze can apply after certain appeals.
+            Georgia working rules used by HRTaxAppeal.com: real property is generally assessed at 40% of fair market value, the valuation date is January 1, and the appeal window is 45 days from the date on the annual assessment notice. Confirm that date on your notice. A three-year value freeze can apply after certain appeals.
           </p>
           <h2 className="mt-8 font-heading text-2xl font-semibold text-primary">Counties in the demo set</h2>
           <ul className="mt-4 flex flex-wrap gap-2">
@@ -53,7 +53,7 @@ async function StateBody({ params }: { params: Promise<{ state: string }> }) {
       ) : (
         <>
           <p className="mt-4 max-w-2xl rounded-xl border border-border bg-white px-4 py-3 text-sm text-muted">
-            Rules being verified — confirm deadlines and forms with your county. TaxLift will not show unverified rates as if they were settled.
+            Rules being verified — confirm deadlines and forms with your county. HRTaxAppeal.com will not show unverified rates as if they were settled.
           </p>
           <div className="mt-6 max-w-md">
             <LeadForm type="waitlist" mode="waitlist" extra={{ state: match.code }} submitLabel="Join the waitlist" />

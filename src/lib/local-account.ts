@@ -29,8 +29,8 @@ export type LocalEnrollment = {
   stored: "supabase" | "local";
 };
 
-const ACCOUNT_KEY = "taxlift.account";
-const ENROLL_KEY = "taxlift.enrollments";
+const ACCOUNT_KEY = "hrtaxappeal.account";
+const ENROLL_KEY = "hrtaxappeal.enrollments";
 
 function readJson<T>(key: string, fallback: T): T {
   if (typeof window === "undefined") return fallback;

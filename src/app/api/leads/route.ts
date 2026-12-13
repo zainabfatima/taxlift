@@ -1,4 +1,5 @@
 import { NextResponse } from "next/server";
+import { sendAppEmail, sendOfficeNotice } from "@/lib/email/send";
 import { createServiceClient } from "@/lib/supabase/server";
 
 type LeadBody = {
@@ -73,5 +74,15 @@ export async function POST(request: Request) {
     stored = "local";
   }
 
-  return NextResponse.json({ ok: true, stored });
+  const mailed = await sendAppEmail({
+    to: email,
+    subject: "HRTaxAppeal.com received your note",
+    text: "We have your message. A person on the HRTaxAppeal.com desk will follow up if a reply is needed.\n\nHRTaxAppeal.com",
+  });
+  await sendOfficeNotice(
+    `HRTaxAppeal ${type}: ${email}`,
+    [body?.name, body?.phone, body?.address, body?.message].filter(Boolean).join("\n") || email,
+  );
+
+  return NextResponse.json({ ok: true, stored, emailed: mailed.ok });
 }

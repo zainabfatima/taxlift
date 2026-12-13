@@ -36,7 +36,7 @@ export function EnrollmentWizard({
   const [step, setStep] = useState(initialAddress ? 1 : 0);
   const [dirty, setDirty] = useState(false);
   const [address, setAddress] = useState(initialAddress);
-  const [suggestions, setSuggestions] = useState<string[]>([]);
+  const [suggestions, setSuggestions] = useState<{ label: string; placeId: string }[]>([]);
   const [over, setOver] = useState(initialOver);
   const [savings, setSavings] = useState(initialSavings);
   const [error, setError] = useState<string | null>(null);
@@ -68,7 +68,14 @@ export function EnrollmentWizard({
     const handle = window.setTimeout(async () => {
       const res = await fetch(`/api/property/suggest?q=${encodeURIComponent(q)}`);
       const data = await res.json();
-      setSuggestions(Array.isArray(data.suggestions) ? data.suggestions : []);
+      const next = Array.isArray(data.suggestions) ? data.suggestions : [];
+      setSuggestions(
+        next
+          .map((item: { label?: string; placeId?: string } | string) =>
+            typeof item === "string" ? { label: item, placeId: "" } : { label: item.label ?? "", placeId: item.placeId ?? "" },
+          )
+          .filter((item: { label: string }) => item.label),
+      );
     }, 180);
     return () => window.clearTimeout(handle);
   }, [address, step]);
@@ -93,8 +100,12 @@ export function EnrollmentWizard({
       if (res.ok && data.ok) {
         setOver(String(data.estimate?.overAssessmentMarket ?? ""));
         setSavings(String(data.estimate?.estimatedTaxSavings ?? ""));
+        const ownerName = typeof data.property.ownerName === "string" ? data.property.ownerName.trim() : "";
+        const ownerParts = ownerName.split(/\s+/).filter(Boolean);
         setForm((current) => ({
           ...current,
+          firstName: current.firstName || ownerParts[0] || "",
+          lastName: current.lastName || ownerParts.slice(1).join(" "),
           city: data.property.city,
           state: data.property.stateCode,
           zip: data.property.zip,
@@ -235,9 +246,9 @@ export function EnrollmentWizard({
           {suggestions.length > 0 ? (
             <ul className="mt-2 overflow-hidden rounded-xl border border-border">
               {suggestions.map((item) => (
-                <li key={item}>
-                  <button type="button" className="block w-full px-3 py-2 text-left text-sm hover:bg-background" onClick={() => { setAddress(item); setSuggestions([]); }}>
-                    {item}
+                <li key={item.placeId || item.label}>
+                  <button type="button" className="block w-full px-3 py-2 text-left text-sm hover:bg-background" onClick={() => { setAddress(item.label); setSuggestions([]); }}>
+                    {item.label}
                   </button>
                 </li>
               ))}
@@ -307,12 +318,12 @@ export function EnrollmentWizard({
           <label className="flex items-start gap-2 text-sm text-foreground sm:col-span-2">
             <input type="checkbox" className="mt-1" checked={form.consent} onChange={(event) => setField("consent", event.target.checked)} />
             <span>
-              I agree that TaxLift may call, text, and leave voicemails about this appeal. See the <Link href="/terms" className="underline">Terms</Link> and <Link href="/privacy" className="underline">Privacy</Link> pages.
+              I agree that HRTaxAppeal.com may call, text, and leave voicemails about this appeal. See the <Link href="/terms" className="underline">Terms</Link> and <Link href="/privacy" className="underline">Privacy</Link> pages.
             </span>
           </label>
           <label className="flex items-start gap-2 text-sm text-foreground sm:col-span-2">
             <input type="checkbox" className="mt-1" checked={form.authorization} onChange={(event) => setField("authorization", event.target.checked)} />
-            <span>By continuing, I authorize TaxLift to file an appeal for this property and I agree to the program terms, including the {siteConfig.feePercent}% contingency fee.</span>
+            <span>By continuing, I authorize HRTaxAppeal.com to file an appeal for this property and I agree to the program terms, including the {siteConfig.feePercent}% contingency fee.</span>
           </label>
           <div className="flex gap-3 sm:col-span-2">
             <Button type="button" variant="outline" onClick={goBack}>Back</Button>
@@ -325,7 +336,7 @@ export function EnrollmentWizard({
         <form onSubmit={finish} className="mt-8 rounded-2xl border border-border bg-white p-5">
           <h2 className="font-heading text-2xl font-semibold text-primary">Sign the authorization</h2>
           <p className="mt-3 text-sm leading-relaxed text-muted">
-            You authorize TaxLift to prepare and file a property tax appeal for {address || "the property above"} for {form.appealYear}, and to speak with the assessor about that appeal. The fee is {siteConfig.feePercent}% of tax savings actually achieved. If taxes are not reduced, no fee is due for that year. This on-screen signature is stored with the time of signing. A PDF copy is emailed once the sending domain is verified.
+            You authorize HRTaxAppeal.com to prepare and file a property tax appeal for {address || "the property above"} for {form.appealYear}, and to speak with the assessor about that appeal. The fee is {siteConfig.feePercent}% of tax savings actually achieved. If taxes are not reduced, no fee is due for that year. This on-screen signature is stored with the time of signing. A confirmation email goes to the address you entered.
           </p>
           <canvas
             ref={canvasRef}

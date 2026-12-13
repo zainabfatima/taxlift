@@ -9,7 +9,7 @@ export default function Page() {
       <PageIntro
         eyebrow="Video FAQs"
         title="Short explanations you can read now"
-        lede="Transcripts stand in until a TaxLift video channel is live. They cover the same questions as the FAQ page."
+        lede="Transcripts stand in until a HRTaxAppeal.com video channel is live. They cover the same questions as the FAQ page."
       />
       <VideoFaqList />
     </SiteShell>

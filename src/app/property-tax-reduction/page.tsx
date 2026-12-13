@@ -11,7 +11,7 @@ export default function Page() {
       <PageIntro
         eyebrow="Reduction"
         title="Lower the value that drives the bill"
-        lede="TaxLift looks for an over-assessment, files the appeal, and charges only if the tax bill drops."
+        lede="HRTaxAppeal.com looks for an over-assessment, files the appeal, and charges only if the tax bill drops."
       />
       <div className="mx-auto w-full max-w-3xl space-y-4 px-4 py-12 text-sm leading-relaxed text-muted sm:px-6">
         <p>Start with the address. The calculator shows a market-value panel and an assessed-value panel, plus the comparables behind them. If the savings are above zero, enrollment takes the same address forward.</p>

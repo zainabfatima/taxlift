@@ -1,4 +1,4 @@
-﻿-- TaxLift initial schema, RLS, and seed data
+﻿-- HRTaxAppeal.com initial schema, RLS, and seed data
 
 create extension if not exists "pgcrypto";
 
@@ -604,10 +604,10 @@ insert into public.testimonials (name, location, quote, rating, is_sample, publi
 
 insert into public.faqs (question, answer, category, sort_order) values
   ('What is a property tax appeal?', 'A property tax appeal asks the assessor to reconsider your valuation when evidence suggests it is too high.', 'general', 1),
-  ('Is there any risk to appealing?', 'In most jurisdictions there is little downside; TaxLift only earns a fee if taxes are reduced.', 'general', 2),
-  ('Do I need to re-enroll every year?', 'No. The TaxLift Annual Appeal Program is designed to review your property each year automatically while you remain enrolled.', 'program', 3);
+  ('Is there any risk to appealing?', 'In most jurisdictions there is little downside; HRTaxAppeal.com only earns a fee if taxes are reduced.', 'general', 2),
+  ('Do I need to re-enroll every year?', 'No. The HRTaxAppeal.com Annual Appeal Program is designed to review your property each year automatically while you remain enrolled.', 'program', 3);
 
 insert into public.authorization_templates (state_code, name, body_html, is_fallback)
 values
-  ('GA', 'Georgia Agent Authorization', '<p>I authorize TaxLift to file and pursue a property tax appeal on my behalf for the listed property.</p>', false),
-  (null, 'Generic Authorization Fallback', '<p>I authorize TaxLift to represent me in property tax appeal matters for the enrolled property.</p>', true);
+  ('GA', 'Georgia Agent Authorization', '<p>I authorize HRTaxAppeal.com to file and pursue a property tax appeal on my behalf for the listed property.</p>', false),
+  (null, 'Generic Authorization Fallback', '<p>I authorize HRTaxAppeal.com to represent me in property tax appeal matters for the enrolled property.</p>', true);

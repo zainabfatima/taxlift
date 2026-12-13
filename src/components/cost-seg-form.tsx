@@ -53,7 +53,7 @@ export function CostSegForm({ initialType = "Office", initialPrice = "" }: { ini
       </form>
       <div className="rounded-2xl border border-border bg-white p-5">
         <h2 className="font-heading text-xl font-semibold text-primary">Get a free preliminary analysis</h2>
-        <p className="mt-2 text-sm text-muted">We will reply within one business day once email delivery is connected. The request is saved either way.</p>
+        <p className="mt-2 text-sm text-muted">We will reply within one business day. The request is saved either way.</p>
         {asked || estimate ? (
           <div className="mt-4">
             <LeadForm
@@ -65,7 +65,7 @@ export function CostSegForm({ initialType = "Office", initialPrice = "" }: { ini
                 yearPlaced: Number(year) || undefined,
                 estimatedBenefit: estimate?.firstYear,
               }}
-              success="Request saved. We will send the preliminary look within one business day when email is live."
+              success="Request saved. A confirmation is on its way to your email."
             />
           </div>
         ) : (

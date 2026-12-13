@@ -10,7 +10,7 @@ export default function Page() {
       <PageIntro
         eyebrow="About"
         title="A property-tax practice that starts with the notice"
-        lede="TaxLift compares the value on your assessment with similar properties, then files when that comparison supports a lower bill."
+        lede="HRTaxAppeal.com compares the value on your assessment with similar properties, then files when that comparison supports a lower bill."
       />
       <div className="mx-auto grid w-full max-w-6xl gap-8 px-4 py-12 text-sm leading-relaxed text-muted sm:px-6 lg:grid-cols-2 lg:px-10">
         <div className="space-y-4">

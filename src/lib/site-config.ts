@@ -1,11 +1,11 @@
 export const siteConfig = {
-  companyName: "TaxLift",
-  tagline: "Lift the weight off your property taxes.",
-  programName: "TaxLift Annual Appeal Program",
+  companyName: "HRTaxAppeal.com",
+  tagline: "Georgia property tax appeals. You pay only if the bill goes down.",
+  programName: "HRTaxAppeal.com Annual Appeal Program",
   contact: {
     tollFreePhone: "1-800-555-0145",
     localPhone: "1-404-555-0188",
-    email: "support@taxlift.example",
+    email: "support@hrtaxappeal.com",
   },
   feePercent: 35,
   servedStates: ["GA"],

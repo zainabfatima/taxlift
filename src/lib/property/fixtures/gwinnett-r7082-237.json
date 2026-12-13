@@ -1,5 +1,5 @@
 {
-    "sourceNote":  "Seeded for TaxLift mock only from public county assessor fields + calculator response shape. Not a live third-party scrape dependency.",
+    "sourceNote":  "Seeded for HRTaxAppeal.com mock only from public county assessor fields + calculator response shape. Not a live third-party scrape dependency.",
     "subject":  {
                     "accountNumber":  "R7082 237",
                     "parcelId":  "2914050",

@@ -1,9 +1,17 @@
 import { NextResponse } from "next/server";
+import { resolvePlace } from "@/lib/maps/places";
+import { PropertyLookupError } from "@/lib/property/errors";
 import { lookupProperty } from "@/lib/property/provider";
 
 export async function GET(request: Request) {
   const { searchParams } = new URL(request.url);
-  const address = searchParams.get("address")?.trim() ?? "";
+  let address = searchParams.get("address")?.trim() ?? "";
+  const placeId = searchParams.get("placeId")?.trim() ?? "";
+
+  if (placeId) {
+    const place = await resolvePlace(placeId);
+    if (place?.address) address = place.address;
+  }
 
   if (!address) {
     return NextResponse.json(
@@ -19,8 +27,13 @@ export async function GET(request: Request) {
       ...result,
     });
   } catch (error) {
-    const message =
-      error instanceof Error ? error.message : "Property lookup failed.";
-    return NextResponse.json({ ok: false, error: message }, { status: 404 });
+    if (error instanceof PropertyLookupError) {
+      return NextResponse.json(
+        { ok: false, error: error.message, code: error.code, state: error.state },
+        { status: error.status },
+      );
+    }
+    const message = error instanceof Error ? error.message : "Property lookup failed.";
+    return NextResponse.json({ ok: false, error: message, code: "unavailable" }, { status: 502 });
   }
 }

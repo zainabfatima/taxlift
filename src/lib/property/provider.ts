@@ -1,10 +1,12 @@
 import { estimateSavings } from "@/lib/property/calculator";
+import { PropertyLookupError } from "@/lib/property/errors";
 import {
   MOCK_CATALOG,
   MOCK_COMPS,
   MOCK_SUBJECT,
 } from "@/lib/property/mock-data";
 import { addressTokens, normalizeAddress } from "@/lib/property/normalize";
+import { lookupRentcastProperty } from "@/lib/property/rentcast";
 import type { CompRecord, PropertyLookupResult, PropertyRecord } from "@/lib/property/types";
 
 function scoreProperty(query: string, property: PropertyRecord): number {
@@ -97,11 +99,15 @@ export function suggestAddresses(keyword: string): string[] {
 }
 
 export async function lookupProperty(address: string): Promise<PropertyLookupResult> {
-  // RentCast / live providers plug in here later. Mock is the default until billing unlocks.
+  const key = process.env.RENTCAST_API_KEY?.trim();
+  if (key) return lookupRentcastProperty(address);
+
   const mock = lookupMockProperty(address);
   if (mock) return mock;
 
-  throw new Error(
-    "No matching Georgia mock property found. Try a GA address like 2094 Sugar Springs Dr, Lawrenceville, GA 30043",
+  throw new PropertyLookupError(
+    "No matching Georgia property found. Try a full street address.",
+    404,
+    "not_found",
   );
 }

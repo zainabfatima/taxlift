@@ -7,7 +7,7 @@ export const metadata = { title: "Calculator results" };
 export default function Page({
   searchParams,
 }: {
-  searchParams: Promise<{ address?: string }>;
+  searchParams: Promise<{ address?: string; placeId?: string }>;
 }) {
   return (
     <SiteShell>
@@ -25,8 +25,9 @@ export default function Page({
   );
 }
 
-async function Gate({ searchParams }: { searchParams: Promise<{ address?: string }> }) {
+async function Gate({ searchParams }: { searchParams: Promise<{ address?: string; placeId?: string }> }) {
   const params = await searchParams;
   const address = typeof params.address === "string" ? params.address : "";
-  return <CalculatorClient initialAddress={address} />;
+  const placeId = typeof params.placeId === "string" ? params.placeId : "";
+  return <CalculatorClient initialAddress={address} initialPlaceId={placeId} />;
 }

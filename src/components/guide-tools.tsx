@@ -6,7 +6,7 @@ import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
 
 export function GuideTools({ stateCode, verified }: { stateCode: string; verified: boolean }) {
-  const storageKey = `taxlift.checklist.${stateCode}`;
+  const storageKey = `hrtaxappeal.checklist.${stateCode}`;
   const [checks, setChecks] = useState<boolean[]>(() => guideChecklist.map(() => false));
   const [notes, setNotes] = useState("");
   const [noticeDate, setNoticeDate] = useState("");
@@ -44,19 +44,19 @@ export function GuideTools({ stateCode, verified }: { stateCode: string; verifie
   function downloadIcs() {
     if (!deadline) return;
     const stamp = deadline.toISOString().replace(/[-:]/g, "").replace(/\.\d{3}/, "");
-    const body = `BEGIN:VCALENDAR\nVERSION:2.0\nPRODID:-//TaxLift//Appeal//EN\nBEGIN:VEVENT\nDTSTART:${stamp}\nSUMMARY:TaxLift appeal deadline\nEND:VEVENT\nEND:VCALENDAR`;
+    const body = `BEGIN:VCALENDAR\nVERSION:2.0\nPRODID:-//HRTaxAppeal.com//Appeal//EN\nBEGIN:VEVENT\nDTSTART:${stamp}\nSUMMARY:HRTaxAppeal.com appeal deadline\nEND:VEVENT\nEND:VCALENDAR`;
     const blob = new Blob([body], { type: "text/calendar" });
     const url = URL.createObjectURL(blob);
     const link = document.createElement("a");
     link.href = url;
-    link.download = "taxlift-deadline.ics";
+    link.download = "hrtaxappeal-deadline.ics";
     link.click();
     URL.revokeObjectURL(url);
   }
 
   function downloadChecklist() {
     const lines = [
-      `TaxLift preparation checklist (${stateCode})`,
+      `HRTaxAppeal.com preparation checklist (${stateCode})`,
       ...guideChecklist.map((item, index) => `${checks[index] ? "[x]" : "[ ]"} ${item}`),
       "",
       notes,
@@ -65,7 +65,7 @@ export function GuideTools({ stateCode, verified }: { stateCode: string; verifie
     const url = URL.createObjectURL(blob);
     const link = document.createElement("a");
     link.href = url;
-    link.download = `taxlift-checklist-${stateCode.toLowerCase()}.txt`;
+    link.download = `hrtaxappeal-checklist-${stateCode.toLowerCase()}.txt`;
     link.click();
     URL.revokeObjectURL(url);
   }
